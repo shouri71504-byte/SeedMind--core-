@@ -1,0 +1,43 @@
+# Phase 1 config — Micro model
+# Confirmed by team: d_s=128, K=4, d_e=128, vocab_size=1000 (dummy), batch=32, seq_len=64
+# Everything else below is a starting-point ASSUMPTION — adjust as needed.
+
+model:
+  d_e: 128          # embedding / model dimension
+  vocab_size: 1000  # dummy vocab for Phase 1 testing
+  n_layers: 2        # ASSUMPTION
+  n_heads: 4          # ASSUMPTION (128 / 4 = 32 per head)
+
+gsc:
+  d_s: 128
+  alpha: 0.7          # from GSC/FEE spec doc
+  gamma: 0.95         # from GSC/FEE spec doc
+
+fee:
+  K: 4                # number of IFS iterations
+  use_bias: true
+  bias_scale: 0.01     # from GSC/FEE spec doc
+
+rsa:
+  d_freq: 32           # ASSUMPTION, matches FFT_DIM default in rsa.py
+  min_bsize: 32         # ASSUMPTION, tuned for seq_len=64
+  n_hashes: 1
+
+esm:
+  reservoir_size: 256    # ASSUMPTION — scaled down from full spec (4096) for micro
+  input_dim: 128          # = d_e, so no extra projection needed before ESM
+  output_dim: 128         # = d_e
+  leak_rate: 0.01          # from ESM spec doc
+  spectral_radius: 0.95     # from ESM spec doc
+  sparsity: 0.05             # ASSUMPTION — higher than full spec's 1% since reservoir is smaller
+  fee_seed_dim: 8
+
+abc:
+  use_ema: true
+  ema_momentum: 0.99
+  top_pct: 0.05
+  mid_pct: 0.25
+
+training:
+  batch_size: 32
+  seq_len: 64

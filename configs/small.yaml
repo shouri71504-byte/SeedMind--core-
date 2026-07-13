@@ -1,0 +1,43 @@
+# Phase 2 config — Small model
+# Confirmed by org doc comment: d_s=512, K=8
+# Everything else below is an ASSUMPTION — adjust as needed.
+
+model:
+  d_e: 512            # = d_s, matches micro's pattern
+  vocab_size: 32000    # ASSUMPTION — realistic BPE vocab size (micro used 1000 dummy for tests only)
+  n_layers: 4            # ASSUMPTION
+  n_heads: 8              # ASSUMPTION (512 / 8 = 64 per head)
+
+gsc:
+  d_s: 512
+  alpha: 0.7             # from GSC/FEE spec doc
+  gamma: 0.95             # from GSC/FEE spec doc
+
+fee:
+  K: 8
+  use_bias: true
+  bias_scale: 0.01
+
+rsa:
+  d_freq: 32               # ASSUMPTION, same as micro
+  min_bsize: 64              # ASSUMPTION — matches RSA's _MIN_BSIZE default
+  n_hashes: 1
+
+esm:
+  reservoir_size: 1024        # ASSUMPTION — scaled up from micro's 256
+  input_dim: 512                # = d_e
+  output_dim: 512
+  leak_rate: 0.01
+  spectral_radius: 0.95
+  sparsity: 0.02                  # ASSUMPTION — moving toward full spec's 1% as size grows
+  fee_seed_dim: 8
+
+abc:
+  use_ema: true
+  ema_momentum: 0.99
+  top_pct: 0.05
+  mid_pct: 0.25
+
+training:
+  batch_size: 16                  # ASSUMPTION — lower than micro's 32, larger model = more memory per sample
+  seq_len: 128                      # ASSUMPTION
